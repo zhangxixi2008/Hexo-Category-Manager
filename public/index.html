@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hexo 分类管理器</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <h1>📁 Hexo 分类管理器</h1>
+      <div class="header-actions">
+        <button id="refreshBtn" class="btn btn-secondary">🔄 刷新</button>
+        <button id="batchBtn" class="btn btn-primary" disabled>✏️ 批量修改分类</button>
+      </div>
+    </header>
+
+    <div class="main">
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <h2>分类树</h2>
+          <div class="sidebar-tools">
+            <button id="addCategoryBtn" class="btn-icon" title="新增分类">+</button>
+          </div>
+        </div>
+        <div id="categoryTree" class="category-tree"></div>
+      </aside>
+
+      <section class="content">
+        <div class="toolbar">
+          <div class="search-box">
+            <input type="text" id="searchInput" placeholder="搜索文章标题、标签...">
+          </div>
+          <div class="toolbar-info">
+            <span id="currentPath" class="current-path">全部分类</span>
+            <span id="postCount" class="post-count">0 篇文章</span>
+          </div>
+          <div class="select-all-box">
+            <label>
+              <input type="checkbox" id="selectAll"> 全选
+            </label>
+          </div>
+        </div>
+
+        <div id="postList" class="post-list"></div>
+      </section>
+    </div>
+  </div>
+
+  <div id="modal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle">批量修改分类</h3>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+        <button id="modalConfirm" class="btn btn-primary">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
