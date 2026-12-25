@@ -13,6 +13,11 @@
 ### 文章列表
 - 按分类筛选文章
 - 关键词搜索（标题、文件名、标签）
+- 按文章日期排序，首次打开/刷新后默认按「最新优先」展示（可切换默认顺序、最早优先）
+- 选中单篇文章后，可同时修改文章标题和 Markdown 文件名
+- 点击文章旁的“修改”按钮，可直接编辑并保存 Markdown 源代码（无预览）
+- 新建文章时强制填写标题，使用标签输入框，并可逐级选择已有分类
+- 在界面中选择并切换 Hexo 的 `_posts` 文章目录
 - 展示文章标题、日期、分类标签、Tags
 - 支持单篇编辑、多选批量操作、全选
 
@@ -59,19 +64,13 @@ npm start
 
 ## 🔧 配置你的博客目录
 
-默认情况下，工具读取项目根目录下的 `_posts` 文件夹。要管理你正式的 Hexo 博客，修改 [server.js](server.js#L9) 中的 `POSTS_DIR` 常量：
+默认情况下，工具读取项目根目录下的 `_posts` 文件夹。启动后点击页面右上角的 **📂 文章目录**：
 
-```js
-const POSTS_DIR = path.join(__dirname, '_posts');
-// 改为你的 Hexo 博客路径，例如：
-// const POSTS_DIR = 'D:/blog/source/_posts';
-```
+- 点击 **浏览...** 使用 Windows 文件夹选择器
+- 也可以直接输入完整目录，例如 `D:\blog\source\_posts`
+- 切换成功后，目录会保存到本地 `.hexo-category-config.json`，下次启动自动使用
 
-也可以修改端口号 [server.js](server.js#L8)：
-
-```js
-const PORT = 3456;
-```
+服务默认只监听 `127.0.0.1`。端口号仍可在 [server.js](server.js) 的 `PORT` 常量中修改。
 
 ## 📂 项目结构
 
@@ -83,6 +82,7 @@ Hexo-Category/
 │   ├── style.css        # 样式
 │   └── app.js           # 前端逻辑
 ├── server.js            # Express 后端服务
+├── .hexo-category-config.json # 本地文章目录设置（自动生成）
 ├── package.json
 └── README.md
 ```
@@ -98,9 +98,16 @@ Hexo-Category/
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
 | `GET` | `/api/posts` | 获取文章列表（支持 `category`、`search`、`page`、`pageSize` 参数） |
+| `POST` | `/api/posts` | 新建文章并生成 title、tags、date、categories |
 | `GET` | `/api/categories` | 获取分类树结构 |
+| `GET` | `/api/config` | 获取当前文章目录和文章数量 |
+| `PUT` | `/api/config/posts-dir` | 切换并保存文章目录 |
+| `POST` | `/api/system/select-directory` | 打开 Windows 文件夹选择器 |
 | `GET` | `/api/posts/:filename` | 获取单篇文章详情 |
+| `GET` | `/api/posts/:filename/source` | 获取文章完整 Markdown 源代码 |
+| `PUT` | `/api/posts/:filename/source` | 保存文章完整 Markdown 源代码 |
 | `PUT` | `/api/posts/:filename/categories` | 修改单篇文章分类 |
+| `POST` | `/api/posts/:filename/rename` | 修改文章标题并重命名 Markdown 文件 |
 | `POST` | `/api/batch/categories` | 批量修改文章分类 |
 | `POST` | `/api/batch/rename-category` | 重命名分类层级 |
 | `POST` | `/api/batch/delete-category` | 删除分类层级 |

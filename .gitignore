@@ -16,3 +16,6 @@ Thumbs.db
 
 # Local posts (uncomment the line below to ignore your own posts)
 # _posts/
+
+# Local application settings
+.hexo-category-config.json

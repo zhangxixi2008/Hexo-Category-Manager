@@ -1,0 +1,347 @@
+---
+title: Academic Words of Math 1
+tags:
+  - Words
+categories:
+  - English
+  - Academic Words
+cover: >-
+  https://raw.githubusercontent.com/zhangxixi2008/img/main/test/20260730231620429.png
+abbrlink: 478028808
+date: 2026-07-30T23:16:37.000Z
+---
+
+
+# Academic Words of Math 1
+
+![image-20260730231610807](https://raw.githubusercontent.com/zhangxixi2008/img/main/test/20260730231620429.png)
+
+## Part I
+
+- product 积
+- divisible 可被整除的
+- divided evenly 被整除
+- dividend 被除数 
+- divisor 除数
+- quotient 商
+- remainder 余数
+- factorial 阶乘
+- radical sign / root sign 根号
+- to the nearest 四舍五入
+- union 并集
+- proper subset 真子集
+- algebraic term 代数项
+- like terms / similar terms 同类项
+- literal coefficient 字母系数
+- triangle inequality 三角不等式
+- equivalent equation 等价方程
+- linear equation 线性方程
+- proper fraction 真分数
+- improper fraction 假分数
+- mixed number 带分数
+- vulgar fraction 普通分数
+- simple fraction 简分数
+- numerator 分子
+- denominator 分母
+- least common denominator 最小公分母
+- decimal fraction 纯小数
+- infinite decimal 无穷小数
+- recurring decimal 循环小数
+- tenths unit 十分位
+- arithmetic mean 算术平均值
+- weighted average 加权平均值
+- geometric mean 几何平均数
+- exponent 指数
+- base 底数
+- cube 立方数
+- square root 二次方根
+- cube root 三次方根
+- common logarithm 常用对数
+- inverse function 反函数
+- factorization 因式分解
+- whole number 整数
+- consecutive number 连续整数
+- rational number  有理数
+- irrational number 无理数
+- composite number 合数
+- reciprocal 倒数
+- common divisor 公约数
+- least common multiple 最小公倍数
+- common factor 公因子
+- decimal scale 十进制
+- units 个位
+- mode 众数
+- median 中数
+- common ratio 公比
+- arithmetic progression 等差数列
+- geometric progression 等比数列
+- approximate 近似
+- clockwise 顺时针
+- anticlockwise 逆时针方向
+- cardinal 基数
+- ordinal 序数
+- direct proportion 正比
+- estimation 估计
+- parentheses 括号
+- proportion 比例
+- permutation 排列
+- combination 组合
+- alternate angle 内错角
+- corresponding angle 同位角
+- vertical angle 对顶角
+- central angle 圆心角
+- interior angle 内角
+- exterior angle 外角
+- supplementary angle 补角
+- adjacent angle 邻角
+- acute angle 锐角
+- obtuse angle 钝角
+- right angle 直角
+- straight angle 平角
+- included angle 夹角
+- equilateral triangle 等边三角形
+- scalene triangle 不等边三角形
+- isosceles triangle 等腰三角形
+- right triangle 直角三角形
+- oblique 斜三角形
+- inscribed triangle 内接三角形
+- semicircle 半圆
+- concentric circles 同心圆
+- quadrilateral 四边形
+- pentagon 五边形
+- hexagon 六边形
+- heptagon 七边形
+- octagon 八边形
+- nonagon 九边形
+- decagon 十边形
+- polygon 多边形
+- parallelogram 平行四边形
+- equilateral 等边形
+- plane 平面
+- rectangle 长方形
+- regular polygon 多边形
+- rhombus 菱形
+- trapezoid 梯形
+- arc 弧
+- line segment 线段
+- parallel lines 平行线
+- segment of a circle 弧形
+- cube 立方体
+- rectangular solid 长方体
+- circular cylinder 圆柱体
+- cone 圆锥
+- sphere 球体
+- solid 立体的
+- altitude 高
+- side 边长
+- circumference perimeter 周长
+- radian 弧度
+
+## Part II
+
+- volume 体积
+- cross section 横截面
+- chord 弦
+- radius 半径
+- angle bisector 角平分线
+- diagonal 对角线
+- diameter 直径
+- face of a solid 立体的面
+- hypotenuse 斜边
+- leg 三角形直角边
+- median of a triangle 三角形中线
+- opposite 直角三角形对边
+- midpoint 中点
+- endpoint 端点
+- vertex 顶点
+- tangent 切线的
+- transversal 截线
+- intercept 截距
+- rectangular coordinate 直角坐标系
+- origin 原点
+- abscissa 横坐标
+- ordinate 纵坐标
+- quadrant 象限
+- slope 斜率
+- plane geometry 平面几何
+- trigonometry 三角学
+- bisect 平分
+- circumscribe 外切
+- inscribe 内切
+- intersect 相交
+- perpendicular 垂直
+- Pythagorean theorem 勾股定理
+- congruent 全等的
+- multilateral 多边的
+- axiom 公理 
+- hypothesis 假说
+- proposition 命题
+- arithmetic 算术
+- augend, summand 被加数
+- addend 加数
+- subtraction 减法
+- minuend 被减数
+- subtrahend 减数
+- multiplicand 被乘数
+- multiplicator 乘数
+- dividend 被除数
+- divisor 除数
+- quotient 商
+- is equivalent to 等于
+- is greater than 大于
+- decimal point 小数点
+- numerator 分子
+- denominator 分母
+- ratio 比例
+- nought, nil 零
+- decimal system 十进制
+- hexadecimal system 十六进制
+- weight 权
+- carry 进位
+- truncation 截尾
+- significant digit 有效数字
+- algebra 代数
+- monomial 单项式
+- polynomial 多项式
+- coefficient 系数
+- simple equation 一次方程
+- quadratic equation 二次方程
+- cubic equation 三次方程
+- quartic equation 四次方程
+- inequation 不等式
+- logarithm 对数
+- the power of four / the fourth power 4四次方
+- evolution 开方
+- square root 二次方根
+- cube root 三次方根
+- aggregate 集合
+- void 空集
+- subset 子集
+- intersection 交集
+- union 并集
+- complement 补集
+- mapping 映射
+- monotonicity 单调性
+- parity 奇偶性
+- periodicity 周期性
+- series 数列
+- calculus 微积分
+- differential 微分
+- derivative 导数
+- infinity 无穷大
+- infinitesimal 无穷小
+- integral 积分
+- definite integral 定积分
+- indefinite integral 不定积分
+- matrix 矩阵
+- determinant 行列式
+- radial 射线
+- intersect 相交
+- radian 弧度
+- perigon 周角
+- obtuse triangle 钝角
+- scalene triangle 不等边三角形
+- isosceles triangle 等腰三角形
+- equilateral triangle 等边三角形
+- quadrilateral 四边形
+
+## Part III
+
+- rhomb 菱形
+- trapezoid 梯形
+- right trapezoid 直角梯形
+- isosceles trapezoid 等腰梯形
+- enneagon 九边形
+- decagon 十边形
+- hendecagon 十一边形
+- dodecagon 十二边形
+- equilateral polygon 正多边形
+- diameter 直径
+- sector 扇形
+- ring 环
+- ellipse 椭圆
+- circumference 圆周
+- perimeter 周长
+- locus 轨迹
+- congruent 全等
+- tetrahedron 四面体
+- pentahedron 五面体
+- hexahedron 六面体
+- parallelepiped 平行六面体
+- heptahedron 七面体
+- octahedron 八面体
+- enneahedron 九面体
+- decahedron 十面体
+- hendecahedron 十一面体
+- dodecahedron 十二面体
+- icosahedron 二十面体
+- polyhedron 多面体
+- pyramid 棱锥
+- prism 棱柱
+- frustum of a prism 棱台
+- axis 轴
+- cone 圆锥
+- cylinder 圆柱
+- frustum of a cone 圆台
+- hemisphere 半球
+- undersurface 底面
+- x-axis x坐标轴
+- x-coordinate 横坐标
+- hyperbola 双曲线 
+- parabola 抛物线
+- trigonometry 三角
+- sine 正弦
+- cosine 余弦
+- tangent 正切
+- cotangent 余切
+- secant 正割
+- cosecant 余割
+- phase 相位
+- amplitude 振幅
+- incentre 内心
+- excentre 旁心
+- orthocentre 垂心
+- barycentre 重心
+- inscribed circle 内切圆
+- circumcircle 外接圆
+- variance 方差
+- root-mean square deviation 标准差
+- percentile 百分位数
+- probability 概率
+- normal distribution 正态分布
+- bar graph 条形统计图
+- histogram 柱形统计图
+- broken line graph 折线统计图
+- curve diagram 曲线统计图
+- pie diagram 扇形统计图
+- multiplier 乘数
+- dividend 被除数
+- common denominator 公分母
+- differential calculus 微分学
+- derivative 导数
+- rule of three 比例法
+- logarithm 对数
+- logarithmic function 对数函数
+- trigonometric function 三角函数
+- anti-trigonometric function 反三角函数
+- compound function 复合函数
+- elementary function 初等函数
+- hyperbolic function 双曲函数
+- continuity 连续性
+- discontinuous point 间断点
+- intermediate value theorem 介值定理
+- derivative 导数
+- differential 微分
+- monotonicity of function 函数的单调性
+- concavity of curve 曲线的凹凸性
+- inflection point of curve 曲线的拐点
+- curvature 曲率
+- indefinite integral 不定积分
+- improper integral 广义积分
+- space analytic geometry 空间几何
+- vector algebra 向量代数
+- space rectangular coordinate system 空间直角坐标系
+- scalar product 数量积
+- vector product 向量积
+- surface 曲面
+- second-degree surface 二次曲面

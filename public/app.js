@@ -4,16 +4,34 @@ let selectedPosts = new Set();
 let currentCategoryPath = [];
 let currentSearch = '';
 let expandedNodes = new Set();
+// 启动后的初始排序方式：最新优先（与 index.html 中 sortSelect 的默认选项保持一致）
+let currentSort = 'newest';
+let currentPostsDir = '';
+let currentPostCount = 0;
+let modalSessionId = 0;
 
 const categoryTreeEl = document.getElementById('categoryTree');
 const postListEl = document.getElementById('postList');
 const postCountEl = document.getElementById('postCount');
 const currentPathEl = document.getElementById('currentPath');
 const searchInput = document.getElementById('searchInput');
+const sortSelectEl = document.getElementById('sortSelect');
 const selectAllEl = document.getElementById('selectAll');
 const batchBtn = document.getElementById('batchBtn');
+const renameArticleBtn = document.getElementById('renameArticleBtn');
+const newPostBtn = document.getElementById('newPostBtn');
+const postsDirBtn = document.getElementById('postsDirBtn');
 const refreshBtn = document.getElementById('refreshBtn');
 const addCategoryBtn = document.getElementById('addCategoryBtn');
+
+async function loadAppConfig() {
+  const res = await fetch('/api/config', { signal: AbortSignal.timeout(30000) });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+  currentPostsDir = data.postsDir || '';
+  currentPostCount = data.postCount || 0;
+  return data;
+}
 
 async function loadCategories() {
   try {
@@ -53,7 +71,7 @@ async function loadPosts() {
     }
     posts = allPosts;
     renderPostList();
-    updateBatchButton();
+    updateActionButtons();
   } catch (e) {
     console.error('Load posts error:', e);
     showToast('加载文章失败', 'error');
@@ -167,6 +185,31 @@ function updateCurrentPathDisplay() {
   }
 }
 
+function sortPostsForDisplay(postsToSort) {
+  if (currentSort === 'default') return postsToSort;
+
+  return postsToSort
+    .map((post, index) => ({
+      post,
+      index,
+      timestamp: post.date ? new Date(post.date).getTime() : NaN,
+    }))
+    .sort((a, b) => {
+      const aHasDate = !Number.isNaN(a.timestamp);
+      const bHasDate = !Number.isNaN(b.timestamp);
+
+      if (!aHasDate && !bHasDate) return a.index - b.index;
+      if (!aHasDate) return 1;
+      if (!bHasDate) return -1;
+
+      const timeDifference = currentSort === 'newest'
+        ? b.timestamp - a.timestamp
+        : a.timestamp - b.timestamp;
+      return timeDifference || a.index - b.index;
+    })
+    .map(item => item.post);
+}
+
 function renderPostList() {
   postListEl.innerHTML = '';
   postCountEl.textContent = `${posts.length} 篇文章`;
@@ -181,7 +224,7 @@ function renderPostList() {
     return;
   }
 
-  posts.forEach(post => {
+  sortPostsForDisplay(posts).forEach(post => {
     const item = document.createElement('div');
     item.className = 'post-item';
 
@@ -195,7 +238,7 @@ function renderPostList() {
         selectedPosts.delete(post.filename);
       }
       updateSelectAllState();
-      updateBatchButton();
+      updateActionButtons();
     };
 
     const info = document.createElement('div');
@@ -249,14 +292,25 @@ function renderPostList() {
     info.appendChild(title);
     info.appendChild(meta);
 
+    const actions = document.createElement('div');
+    actions.className = 'post-actions';
+
+    const sourceBtn = document.createElement('button');
+    sourceBtn.className = 'post-edit-btn';
+    sourceBtn.textContent = '修改';
+    sourceBtn.onclick = () => openPostSourceEditor(post);
+
     const editBtn = document.createElement('button');
     editBtn.className = 'post-edit-btn';
     editBtn.textContent = '编辑分类';
     editBtn.onclick = () => openEditSingleModal(post);
 
+    actions.appendChild(sourceBtn);
+    actions.appendChild(editBtn);
+
     item.appendChild(checkbox);
     item.appendChild(info);
-    item.appendChild(editBtn);
+    item.appendChild(actions);
 
     postListEl.appendChild(item);
   });
@@ -286,9 +340,10 @@ function updateSelectAllState() {
   }
 }
 
-function updateBatchButton() {
+function updateActionButtons() {
   batchBtn.disabled = selectedPosts.size === 0;
   batchBtn.textContent = `✏️ 批量修改分类 (${selectedPosts.size})`;
+  renameArticleBtn.disabled = selectedPosts.size !== 1;
 }
 
 selectAllEl.onchange = () => {
@@ -298,7 +353,7 @@ selectAllEl.onchange = () => {
     selectedPosts.clear();
   }
   renderPostList();
-  updateBatchButton();
+  updateActionButtons();
 };
 
 searchInput.addEventListener('input', debounce(() => {
@@ -307,6 +362,11 @@ searchInput.addEventListener('input', debounce(() => {
   selectAllEl.checked = false;
   loadPosts();
 }, 300));
+
+sortSelectEl.addEventListener('change', () => {
+  currentSort = sortSelectEl.value;
+  renderPostList();
+});
 
 function debounce(fn, wait) {
   let timer;
@@ -325,6 +385,20 @@ refreshBtn.onclick = () => {
 batchBtn.onclick = () => {
   if (selectedPosts.size === 0) return;
   openBatchModal();
+};
+
+newPostBtn.onclick = () => {
+  openNewPostModal();
+};
+
+postsDirBtn.onclick = () => {
+  openPostsDirModal();
+};
+
+renameArticleBtn.onclick = () => {
+  if (selectedPosts.size !== 1) return;
+  const post = posts.find(item => selectedPosts.has(item.filename));
+  if (post) openRenameArticleModal(post);
 };
 
 function openBatchModal() {
@@ -537,6 +611,468 @@ function openEditSingleModal(post) {
   openModal();
 }
 
+function toDateTimeLocalValue(date) {
+  const localTime = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  return localTime.toISOString().slice(0, 16);
+}
+
+function findCategoryNode(path) {
+  let nodes = categoryTree ? categoryTree.children : [];
+  let currentNode = null;
+  for (const categoryName of path) {
+    currentNode = (nodes || []).find(node => node.name === categoryName);
+    if (!currentNode) return null;
+    nodes = currentNode.children;
+  }
+  return currentNode;
+}
+
+async function openNewPostModal() {
+  if (!categoryTree) {
+    await loadCategories();
+  }
+  if (!categoryTree) {
+    showToast('加载分类失败，请刷新后重试', 'error');
+    return;
+  }
+
+  const modalTitle = document.getElementById('modalTitle');
+  const modalBody = document.getElementById('modalBody');
+  const modalConfirm = document.getElementById('modalConfirm');
+
+  modalTitle.textContent = '新建文章';
+  modalBody.innerHTML = `
+    <div class="form-group">
+      <label for="newPostTitle">文章标题 <span class="required-mark">*</span></label>
+      <input type="text" id="newPostTitle" placeholder="请输入文章标题" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label for="newPostTags">标签</label>
+      <div id="tagEditor" class="tag-editor">
+        <div id="tagChips" class="tag-chips"></div>
+        <input type="text" id="newPostTags" placeholder="输入标签后按回车或逗号添加">
+      </div>
+      <div class="field-hint">可输入多个标签，按回车或逗号确认。</div>
+    </div>
+    <div class="form-group">
+      <label>分类 Category</label>
+      <div id="newPostCategoryLevels" class="category-level-selects"></div>
+      <div id="newPostCategoryPreview" class="field-hint">未选择分类</div>
+    </div>
+    <div class="form-group">
+      <label for="newPostDate">文章日期</label>
+      <input type="datetime-local" id="newPostDate">
+    </div>
+  `;
+
+  const titleInput = document.getElementById('newPostTitle');
+  const tagsInput = document.getElementById('newPostTags');
+  const tagChips = document.getElementById('tagChips');
+  const categoryLevels = document.getElementById('newPostCategoryLevels');
+  const categoryPreview = document.getElementById('newPostCategoryPreview');
+  const dateInput = document.getElementById('newPostDate');
+  const tags = [];
+  const selectedCategoryPath = findCategoryNode(currentCategoryPath)
+    ? [...currentCategoryPath]
+    : [];
+  dateInput.value = toDateTimeLocalValue(new Date());
+
+  function renderCategoryLevels() {
+    categoryLevels.innerHTML = '';
+    let nodes = categoryTree.children || [];
+
+    for (let index = 0; index <= selectedCategoryPath.length; index++) {
+      if (!nodes || nodes.length === 0) break;
+
+      const select = document.createElement('select');
+      select.className = 'category-level-select';
+
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = index === 0
+        ? '选择一级分类'
+        : `选择${index + 1}级分类（可选）`;
+      select.appendChild(placeholder);
+
+      nodes.forEach(node => {
+        const option = document.createElement('option');
+        option.value = node.name;
+        option.textContent = `${node.name} (${node.count})`;
+        select.appendChild(option);
+      });
+
+      select.value = selectedCategoryPath[index] || '';
+      select.onchange = () => {
+        selectedCategoryPath.splice(index);
+        if (select.value) selectedCategoryPath.push(select.value);
+        renderCategoryLevels();
+      };
+      categoryLevels.appendChild(select);
+
+      const selectedNode = nodes.find(node => node.name === selectedCategoryPath[index]);
+      if (!selectedNode) break;
+      nodes = selectedNode.children;
+    }
+
+    categoryPreview.textContent = selectedCategoryPath.length > 0
+      ? `当前分类：${selectedCategoryPath.join(' / ')}`
+      : '未选择分类';
+  }
+
+  renderCategoryLevels();
+
+  function renderTags() {
+    tagChips.innerHTML = '';
+    tags.forEach((tag, index) => {
+      const chip = document.createElement('span');
+      chip.className = 'tag-chip';
+      chip.textContent = tag;
+
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'tag-chip-remove';
+      remove.textContent = '×';
+      remove.title = `删除标签 ${tag}`;
+      remove.onclick = () => {
+        tags.splice(index, 1);
+        renderTags();
+      };
+      chip.appendChild(remove);
+      tagChips.appendChild(chip);
+    });
+  }
+
+  function addTags(value) {
+    String(value || '')
+      .split(/[,，]/)
+      .map(tag => tag.trim())
+      .filter(Boolean)
+      .forEach(tag => {
+        if (!tags.includes(tag)) tags.push(tag);
+      });
+    tagsInput.value = '';
+    renderTags();
+  }
+
+  tagsInput.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ',' || event.key === '，') {
+      event.preventDefault();
+      addTags(tagsInput.value);
+    } else if (event.key === 'Backspace' && !tagsInput.value && tags.length > 0) {
+      tags.pop();
+      renderTags();
+    }
+  });
+
+  modalConfirm.onclick = async () => {
+    const title = titleInput.value.trim();
+    if (!title) {
+      showToast('文章标题不能为空', 'error');
+      titleInput.focus();
+      return;
+    }
+
+    addTags(tagsInput.value);
+    const categories = [...selectedCategoryPath];
+    const date = dateInput.value ? new Date(dateInput.value) : new Date();
+    if (Number.isNaN(date.getTime())) {
+      showToast('文章日期无效', 'error');
+      dateInput.focus();
+      return;
+    }
+
+    modalConfirm.disabled = true;
+    modalConfirm.textContent = '正在新建...';
+    try {
+      const res = await fetch('/api/posts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, tags, categories, date: date.toISOString() }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || '新建文章失败');
+      }
+
+      closeModal();
+      showToast('文章已创建，请填写正文', 'success');
+      loadCategories();
+      loadPosts();
+      openPostSourceEditor({ filename: data.filename, title: data.title });
+    } catch (e) {
+      showToast(e.message || '新建文章失败', 'error');
+      modalConfirm.disabled = false;
+      modalConfirm.textContent = '新建文章';
+    }
+  };
+
+  openModal('新建文章');
+  titleInput.focus();
+}
+
+async function openPostSourceEditor(post) {
+  const modalTitle = document.getElementById('modalTitle');
+  const modalBody = document.getElementById('modalBody');
+  const modalConfirm = document.getElementById('modalConfirm');
+  const modalContent = document.getElementById('modalContent');
+
+  modalTitle.textContent = `修改文章 - ${post.title}`;
+  modalBody.innerHTML = '<div class="source-editor-loading">正在读取文章源代码...</div>';
+  const sessionId = openModal('正在读取...');
+  modalContent.classList.add('source-editor-modal');
+  modalConfirm.disabled = true;
+
+  try {
+    const res = await fetch(`/api/posts/${encodeURIComponent(post.filename)}/source`, {
+      signal: AbortSignal.timeout(30000),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || '读取文章失败');
+    if (sessionId !== modalSessionId) return;
+
+    modalBody.innerHTML = `
+      <div class="source-editor">
+        <div class="source-editor-meta">
+          <span id="sourceEditorFilename"></span>
+          <span id="sourceEditorSize"></span>
+        </div>
+        <textarea id="sourceEditor" class="source-editor-textarea" spellcheck="false" wrap="off"></textarea>
+      </div>
+    `;
+
+    const textarea = document.getElementById('sourceEditor');
+    const sizeEl = document.getElementById('sourceEditorSize');
+    document.getElementById('sourceEditorFilename').textContent = post.filename;
+    textarea.value = data.source;
+
+    const updateSize = () => {
+      const bytes = new TextEncoder().encode(textarea.value).length;
+      sizeEl.textContent = `${textarea.value.length} 字符 · ${(bytes / 1024).toFixed(1)} KB`;
+    };
+    textarea.addEventListener('input', updateSize);
+    textarea.addEventListener('keydown', event => {
+      if (event.key === 'Tab') {
+        event.preventDefault();
+        const start = textarea.selectionStart;
+        const end = textarea.selectionEnd;
+        textarea.setRangeText('  ', start, end, 'end');
+        updateSize();
+      } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+        event.preventDefault();
+        modalConfirm.click();
+      }
+    });
+    updateSize();
+
+    modalConfirm.disabled = false;
+    modalConfirm.textContent = '保存修改';
+    modalConfirm.onclick = async () => {
+      modalConfirm.disabled = true;
+      modalConfirm.textContent = '正在保存...';
+      try {
+        const saveRes = await fetch(`/api/posts/${encodeURIComponent(post.filename)}/source`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ source: textarea.value }),
+        });
+        const saveData = await saveRes.json();
+        if (!saveRes.ok || !saveData.success) {
+          throw new Error(saveData.error || '保存失败');
+        }
+
+        closeModal();
+        showToast('文章源代码已保存', 'success');
+        loadCategories();
+        loadPosts();
+      } catch (e) {
+        showToast(e.message || '保存失败', 'error');
+        modalConfirm.disabled = false;
+        modalConfirm.textContent = '保存修改';
+      }
+    };
+
+    textarea.focus();
+  } catch (e) {
+    if (sessionId === modalSessionId) {
+      closeModal();
+      showToast(e.message || '读取文章失败', 'error');
+    }
+  }
+}
+
+function openRenameArticleModal(post) {
+  const modalTitle = document.getElementById('modalTitle');
+  const modalBody = document.getElementById('modalBody');
+  const modalConfirm = document.getElementById('modalConfirm');
+
+  modalTitle.textContent = '重命名文章';
+  modalBody.innerHTML = `
+    <div class="form-group">
+      <label for="renameArticleTitle">文章标题</label>
+      <input type="text" id="renameArticleTitle" placeholder="请输入文章标题">
+    </div>
+    <div class="form-group">
+      <label for="renameArticleFilename">Markdown 文件名</label>
+      <input type="text" id="renameArticleFilename" placeholder="article-name.md">
+      <div style="font-size: 12px; color: #999; margin-top: 6px;">
+        未设置 abbrlink 的文章，修改文件名后文章链接可能发生变化。
+      </div>
+    </div>
+  `;
+
+  const titleInput = document.getElementById('renameArticleTitle');
+  const filenameInput = document.getElementById('renameArticleFilename');
+  titleInput.value = post.title;
+  filenameInput.value = post.filename;
+
+  modalConfirm.onclick = async () => {
+    const title = titleInput.value.trim();
+    let filename = filenameInput.value.trim();
+
+    if (!title) {
+      showToast('文章标题不能为空', 'error');
+      return;
+    }
+    if (!filename) {
+      showToast('文件名不能为空', 'error');
+      return;
+    }
+    if (!filename.toLowerCase().endsWith('.md')) {
+      filename += '.md';
+      filenameInput.value = filename;
+    }
+    if (/[\\/:*?"<>|]/.test(filename)) {
+      showToast('文件名不能包含 \\ / : * ? " < > | 等字符', 'error');
+      return;
+    }
+
+    try {
+      const res = await fetch(`/api/posts/${encodeURIComponent(post.filename)}/rename`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, filename }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || '重命名失败');
+      }
+
+      showToast('文章已重命名', 'success');
+      closeModal();
+      selectedPosts.clear();
+      selectAllEl.checked = false;
+      updateActionButtons();
+      loadPosts();
+    } catch (e) {
+      showToast(e.message || '重命名失败', 'error');
+    }
+  };
+
+  openModal('确认重命名');
+  titleInput.focus();
+  titleInput.select();
+}
+
+async function openPostsDirModal() {
+  if (!currentPostsDir) {
+    try {
+      await loadAppConfig();
+    } catch (e) {
+      showToast('读取文章目录设置失败', 'error');
+      return;
+    }
+  }
+
+  const modalTitle = document.getElementById('modalTitle');
+  const modalBody = document.getElementById('modalBody');
+  const modalConfirm = document.getElementById('modalConfirm');
+
+  modalTitle.textContent = '选择文章目录';
+  modalBody.innerHTML = `
+    <div class="form-group">
+      <label for="postsDirInput">Hexo 文章目录（通常是 _posts）</label>
+      <div class="directory-picker-row">
+        <input type="text" id="postsDirInput" placeholder="例如 D:\\blog\\source\\_posts">
+        <button type="button" id="choosePostsDirBtn" class="btn btn-secondary">浏览...</button>
+      </div>
+    </div>
+    <div class="directory-summary">
+      当前目录：<span id="currentPostsDir"></span><br>
+      当前目录包含 <strong id="currentPostCount"></strong> 篇 Markdown 文章
+    </div>
+  `;
+
+  const postsDirInput = document.getElementById('postsDirInput');
+  const choosePostsDirBtn = document.getElementById('choosePostsDirBtn');
+  postsDirInput.value = currentPostsDir;
+  document.getElementById('currentPostsDir').textContent = currentPostsDir;
+  document.getElementById('currentPostCount').textContent = currentPostCount;
+
+  choosePostsDirBtn.onclick = async () => {
+    choosePostsDirBtn.disabled = true;
+    const originalText = choosePostsDirBtn.textContent;
+    choosePostsDirBtn.textContent = '正在选择...';
+    try {
+      const res = await fetch('/api/system/select-directory', { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || '无法选择目录');
+      }
+      if (!data.canceled && data.postsDir) {
+        postsDirInput.value = data.postsDir;
+      }
+    } catch (e) {
+      showToast(e.message || '无法选择目录', 'error');
+    } finally {
+      choosePostsDirBtn.disabled = false;
+      choosePostsDirBtn.textContent = originalText;
+    }
+  };
+
+  modalConfirm.onclick = async () => {
+    const selectedDir = postsDirInput.value.trim();
+    if (!selectedDir) {
+      showToast('请选择或输入文章目录', 'error');
+      return;
+    }
+
+    modalConfirm.disabled = true;
+    try {
+      const res = await fetch('/api/config/posts-dir', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ postsDir: selectedDir }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || '切换目录失败');
+      }
+
+      currentPostsDir = data.postsDir;
+      currentPostCount = data.postCount || 0;
+      currentCategoryPath = [];
+      currentSearch = '';
+      selectedPosts.clear();
+      searchInput.value = '';
+      selectAllEl.checked = false;
+      updateCurrentPathDisplay();
+      updateActionButtons();
+      closeModal();
+      showToast(`已切换文章目录，共 ${currentPostCount} 篇文章`, 'success');
+      loadCategories();
+      loadPosts();
+    } catch (e) {
+      showToast(e.message || '切换目录失败', 'error');
+    } finally {
+      modalConfirm.disabled = false;
+    }
+  };
+
+  openModal('切换目录');
+  postsDirInput.focus();
+  postsDirInput.select();
+}
+
 function openRenameModal(node) {
   const modalTitle = document.getElementById('modalTitle');
   const modalBody = document.getElementById('modalBody');
@@ -733,11 +1269,18 @@ function openAddCategoryModal() {
   openModal();
 }
 
-function openModal() {
+function openModal(confirmText = '确认') {
   document.getElementById('modal').classList.remove('hidden');
+  document.getElementById('modalContent').className = 'modal-content';
+  const modalConfirm = document.getElementById('modalConfirm');
+  modalConfirm.disabled = false;
+  document.getElementById('modalConfirm').textContent = confirmText;
+  modalSessionId++;
+  return modalSessionId;
 }
 
 function closeModal() {
+  modalSessionId++;
   document.getElementById('modal').classList.add('hidden');
 }
 
@@ -750,5 +1293,9 @@ function showToast(message, type = '') {
   }, 2500);
 }
 
+loadAppConfig().catch(e => {
+  console.error('Load config error:', e);
+  showToast('读取文章目录设置失败', 'error');
+});
 loadCategories();
 loadPosts();

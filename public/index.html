@@ -11,7 +11,10 @@
     <header class="header">
       <h1>📁 Hexo 分类管理器</h1>
       <div class="header-actions">
+        <button id="newPostBtn" class="btn btn-primary">➕ 新建文章</button>
+        <button id="postsDirBtn" class="btn btn-secondary">📂 文章目录</button>
         <button id="refreshBtn" class="btn btn-secondary">🔄 刷新</button>
+        <button id="renameArticleBtn" class="btn btn-secondary" disabled>📝 重命名文章</button>
         <button id="batchBtn" class="btn btn-primary" disabled>✏️ 批量修改分类</button>
       </div>
     </header>
@@ -32,6 +35,14 @@
           <div class="search-box">
             <input type="text" id="searchInput" placeholder="搜索文章标题、标签...">
           </div>
+          <div class="sort-box">
+            <label for="sortSelect">时间排序</label>
+            <select id="sortSelect">
+              <option value="default">默认顺序</option>
+              <option value="newest" selected>最新优先</option>
+              <option value="oldest">最早优先</option>
+            </select>
+          </div>
           <div class="toolbar-info">
             <span id="currentPath" class="current-path">全部分类</span>
             <span id="postCount" class="post-count">0 篇文章</span>
@@ -49,7 +60,7 @@
   </div>
 
   <div id="modal" class="modal hidden">
-    <div class="modal-content">
+    <div id="modalContent" class="modal-content">
       <div class="modal-header">
         <h3 id="modalTitle">批量修改分类</h3>
         <button class="modal-close" onclick="closeModal()">&times;</button>
