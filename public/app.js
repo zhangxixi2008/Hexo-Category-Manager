@@ -881,7 +881,11 @@ async function openPostSourceEditor(post) {
         }
 
         closeModal();
-        showToast('文章源代码已保存', 'success');
+        const fixedCount = saveData.normalization?.total || 0;
+        showToast(
+          fixedCount > 0 ? `文章源代码已保存，自动修复 ${fixedCount} 处格式` : '文章源代码已保存',
+          'success'
+        );
         loadCategories();
         loadPosts();
       } catch (e) {

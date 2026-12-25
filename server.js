@@ -4,6 +4,7 @@ const path = require('path');
 const { execFile } = require('child_process');
 const matter = require('gray-matter');
 const yaml = require('js-yaml');
+const { normalizeMarkdown } = require('./utils/normalizeMarkdown');
 
 const app = express();
 const PORT = 3456;
@@ -355,9 +356,13 @@ app.put('/api/posts/:filename/source', (req, res) => {
       return res.status(404).json({ error: '文章不存在' });
     }
 
-    fs.writeFileSync(tempPath, req.body.source, 'utf8');
+    const normalized = normalizeMarkdown(req.body.source);
+    fs.writeFileSync(tempPath, normalized.source, 'utf8');
     fs.renameSync(tempPath, filePath);
-    return res.json({ success: true });
+    return res.json({
+      success: true,
+      normalization: { total: normalized.total, counts: normalized.counts },
+    });
   } catch (e) {
     if (tempPath && fs.existsSync(tempPath)) {
       try {
